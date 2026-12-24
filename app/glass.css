@@ -1,0 +1,362 @@
+/* Tobi's glass. Loaded last by every window, so the whole look lives here.
+   Colors and corners come from design/tokens.json. */
+:root {
+  --shine: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-primary) 36%, transparent) 0,
+    color-mix(in srgb, var(--color-primary) 8%, transparent) 9px,
+    color-mix(in srgb, var(--color-primary) 3%, transparent) 21px,
+    transparent 42px
+  );
+  --tint:
+    radial-gradient(
+      130% 150px at 0 0,
+      color-mix(in srgb, var(--color-sky) 16%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      120% 170px at 100% 0,
+      color-mix(in srgb, var(--color-indigo) 14%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      120% 200px at 60% 100%,
+      color-mix(in srgb, var(--color-ice) 16%, transparent),
+      transparent 70%
+    );
+  --rim:
+    inset 0 1px 0.5px color-mix(in srgb, var(--color-primary) 70%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--color-primary) 22%, transparent),
+    inset 0 -1px 1px color-mix(in srgb, var(--color-primary) 25%, transparent),
+    inset 0 -10px 22px -14px
+      color-mix(in srgb, var(--color-glow) 80%, transparent);
+  --gel: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-primary) 32%, transparent),
+    color-mix(in srgb, var(--color-primary) 8%, transparent) 48%,
+    color-mix(in srgb, var(--color-primary) 0%, transparent) 52%
+  );
+  --bead:
+    inset 0 1px 0.5px color-mix(in srgb, var(--color-primary) 60%, transparent),
+    inset 0 0 0 0.5px color-mix(in srgb, var(--color-primary) 25%, transparent),
+    inset 0 -1px 1px color-mix(in srgb, var(--color-primary) 15%, transparent);
+}
+.surface {
+  background:
+    var(--shine), var(--tint),
+    linear-gradient(var(--color-surface-top), var(--color-surface-bottom));
+  box-shadow: var(--rim);
+}
+
+/* Buttons are beads of glass. The main one is blue. */
+.btn {
+  box-shadow: var(--bead);
+}
+.btn.sec,
+.chips > *,
+.rnd {
+  background: var(--gel), var(--color-fill);
+  box-shadow: var(--bead);
+}
+.btn.sec:hover,
+.chips button:hover,
+.rnd:hover,
+.head .rnd:hover {
+  background: var(--gel), var(--color-fill-hover);
+}
+.btn.pri:not(:disabled),
+.bright .foot .btn.pri:not(:disabled) {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-accent) 90%, var(--color-primary)),
+    var(--color-accent) 52%,
+    color-mix(in srgb, var(--color-accent) 90%, var(--color-on-light))
+  );
+  color: var(--color-text);
+}
+.btn.pri:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+.rnd:active {
+  transform: scale(0.92);
+}
+.rnd.mic,
+.micbig:not(.no) {
+  background:
+    radial-gradient(
+      70% 45% at 50% 12%,
+      color-mix(in srgb, var(--color-primary) 72%, transparent),
+      transparent
+    ),
+    linear-gradient(
+      160deg,
+      var(--color-ice),
+      var(--color-sky) 50%,
+      var(--color-indigo)
+    );
+}
+.rnd.stop {
+  background: linear-gradient(var(--color-primary), var(--color-key-face));
+  color: var(--color-on-light);
+}
+.head .rnd {
+  background: none;
+  box-shadow: none;
+}
+.head {
+  background: none;
+}
+
+/* Switches and segments, the way a phone shows them */
+.sw {
+  box-shadow:
+    inset 0 1px 3px color-mix(in srgb, var(--color-on-light) 60%, transparent),
+    inset 0 0 0 0.5px color-mix(in srgb, var(--color-primary) 20%, transparent);
+  height: 24px;
+  width: 42px;
+}
+.sw::after {
+  background: linear-gradient(var(--color-primary), var(--color-key-face));
+  box-shadow: 0 2px 5px
+    color-mix(in srgb, var(--color-on-light) 70%, transparent);
+  height: 20px;
+  width: 20px;
+}
+[aria-checked="true"] > .sw,
+[aria-checked="true"] .r > .sw {
+  background: linear-gradient(
+    color-mix(in srgb, var(--color-ok) 78%, var(--color-on-light)),
+    color-mix(in srgb, var(--color-ok) 90%, var(--color-on-light))
+  );
+}
+[aria-checked="true"] > .sw::after,
+[aria-checked="true"] .r > .sw::after {
+  transform: translateX(18px);
+}
+.seg {
+  border-radius: var(--radius-pill);
+  box-shadow: inset 0 1px 3px
+    color-mix(in srgb, var(--color-on-light) 50%, transparent);
+  padding: 3px;
+}
+.seg button {
+  border-radius: var(--radius-pill);
+}
+.seg button[aria-checked="true"] {
+  background: var(--gel), var(--color-fill-hover);
+  box-shadow: var(--bead);
+}
+.field,
+.area,
+.find {
+  box-shadow:
+    inset 0 1px 4px color-mix(in srgb, var(--color-on-light) 70%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--color-primary) 18%, transparent);
+}
+.find {
+  border-radius: var(--radius-pill);
+}
+.caps b,
+.kc {
+  background: linear-gradient(
+    180deg,
+    var(--color-primary),
+    var(--color-key-face)
+  );
+}
+.md[aria-checked="true"] > i {
+  background: var(--color-primary);
+  box-shadow: inset 0 0 0 6px var(--color-accent);
+}
+
+/* The bar */
+#command img,
+header img {
+  border-radius: var(--radius-small);
+}
+
+/* The menu */
+#menu {
+  border-radius: var(--radius-tile);
+}
+#menu button:hover,
+#menu button:focus-visible {
+  background: var(--gel), var(--color-accent);
+  box-shadow: var(--bead);
+}
+
+/* Setup: panes of glass over moving light. This blur is real, because the
+   light is drawn inside the same window. */
+#win::after {
+  box-shadow: var(--rim);
+}
+#scrim {
+  background: linear-gradient(
+    transparent 55%,
+    color-mix(in srgb, var(--color-on-light) 45%, transparent) 100%
+  );
+}
+.card,
+.way:not(.big),
+.sample {
+  backdrop-filter: blur(26px) saturate(170%);
+  background:
+    linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--color-primary) 18%, transparent),
+      color-mix(in srgb, var(--color-primary) 5%, transparent) 45%
+    ),
+    color-mix(in srgb, var(--color-on-light) 55%, transparent);
+  box-shadow:
+    var(--rim),
+    0 22px 44px -22px var(--color-shadow);
+}
+.way.big {
+  background:
+    radial-gradient(
+      90% 38% at 50% 0,
+      color-mix(in srgb, var(--color-primary) 34%, transparent),
+      transparent
+    ),
+    linear-gradient(
+      165deg,
+      var(--color-sky),
+      var(--color-accent) 50%,
+      var(--color-indigo)
+    );
+  box-shadow:
+    var(--rim),
+    0 26px 50px -22px color-mix(in srgb, var(--color-sky) 60%, transparent);
+}
+.way:hover {
+  box-shadow:
+    var(--rim),
+    0 0 0 1.5px var(--color-ice),
+    0 28px 48px -18px var(--color-shadow);
+}
+.paper {
+  backdrop-filter: blur(26px) saturate(170%);
+  background: color-mix(in srgb, var(--color-primary) 88%, transparent);
+  border-radius: var(--radius-card);
+}
+.sum > * {
+  backdrop-filter: blur(20px) saturate(170%);
+  background: linear-gradient(
+    color-mix(in srgb, var(--color-primary) 85%, transparent),
+    color-mix(in srgb, var(--color-primary) 55%, transparent)
+  );
+  border-radius: var(--radius-pill);
+  box-shadow:
+    inset 0 1px 0 var(--color-primary),
+    inset 0 0 0 1px color-mix(in srgb, var(--color-primary) 60%, transparent),
+    0 8px 20px -12px
+      color-mix(in srgb, var(--color-on-light-2) 40%, transparent);
+}
+.sum button {
+  background: linear-gradient(
+    color-mix(in srgb, var(--color-warn) 25%, var(--color-primary)),
+    color-mix(in srgb, var(--color-warn) 50%, var(--color-primary))
+  );
+}
+.bright .rnd.back {
+  background: linear-gradient(
+    color-mix(in srgb, var(--color-primary) 85%, transparent),
+    color-mix(in srgb, var(--color-primary) 50%, transparent)
+  );
+  box-shadow: 0 6px 16px -8px
+    color-mix(in srgb, var(--color-on-light-2) 40%, transparent);
+}
+#close,
+.win #close {
+  left: auto;
+  background: var(--gel), var(--color-fill);
+  border-radius: 50%;
+  box-shadow: var(--bead);
+  height: 30px;
+  right: 18px;
+  top: 18px;
+  width: 30px;
+}
+.win #close:hover {
+  background: var(--gel), var(--color-fill-hover);
+}
+.bright #close {
+  background: color-mix(in srgb, var(--color-primary) 65%, transparent);
+  color: var(--color-on-light);
+}
+.logo {
+  filter: drop-shadow(
+    0 18px 26px color-mix(in srgb, var(--color-indigo) 50%, transparent)
+  );
+}
+/* Progress: small lights, and one capsule that travels past them. */
+#rail i {
+  border-radius: 50%;
+  height: 4px;
+  left: 8px;
+  width: 4px;
+}
+#rail .tall {
+  height: 6px;
+  left: 7px;
+  width: 6px;
+}
+#rail #needle {
+  border-radius: var(--radius-pill);
+  box-shadow: 0 0 14px var(--color-glow);
+  height: 24px;
+  left: 6px;
+  margin-top: -9px;
+  width: 8px;
+}
+.bright #rail i {
+  background: var(--color-accent);
+}
+
+/* Marks over other apps */
+.number,
+.mark span {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-accent) 90%, var(--color-primary)),
+    var(--color-accent) 52%
+  );
+  box-shadow:
+    inset 0 1px 0.5px color-mix(in srgb, var(--color-primary) 70%, transparent),
+    0 0 0 1.5px var(--color-primary),
+    0 8px 20px -4px var(--color-shadow);
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .surface,
+  .card,
+  .way:not(.big) {
+    backdrop-filter: none;
+    background: var(--color-surface-solid);
+  }
+}
+
+/* A button that can't be pressed yet stays quiet under the pointer. */
+.btn.pri:disabled:hover {
+  background: var(--color-fill);
+  filter: none;
+}
+.bright #close:hover {
+  background: var(--color-primary);
+}
+/* A frame around a small target keeps its corners. */
+.box {
+  border-radius: var(--radius-small);
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .paper,
+  .sum > * {
+    backdrop-filter: none;
+  }
+  .paper {
+    background: var(--color-primary);
+  }
+  .sum > * {
+    background: var(--color-key-face);
+  }
+}
