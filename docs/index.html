@@ -1,0 +1,1115 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tobi: the open-source alternative to OpenAI Skydive</title>
+    <meta
+      name="description"
+      content="Tobi is a free, open-source AI desktop agent. Tell your computer what to do by voice or text and Tobi clicks, types and scrolls in your own apps. Works with ChatGPT, your own API key or a local model."
+    />
+    <meta
+      name="keywords"
+      content="Tobi, Skydive alternative, OpenAI Skydive alternative, open source computer use agent, AI desktop agent, voice control Windows, desktop automation"
+    />
+    <meta
+      name="google-site-verification"
+      content="-B0gob9BRIR0rz1-CxWZ7kdKG_QQIRahR-vSyxtg88w"
+    />
+    <link rel="canonical" href="https://shunmukesh.github.io/Tobi/" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:title"
+      content="Tobi: the open-source alternative to OpenAI Skydive"
+    />
+    <meta
+      property="og:description"
+      content="A free AI desktop agent you control by voice or text. It works in your own apps, plans long jobs and keeps a record of everything it did."
+    />
+    <meta property="og:url" content="https://shunmukesh.github.io/Tobi/" />
+    <meta
+      property="og:image"
+      content="https://shunmukesh.github.io/Tobi/images/setup-ready.png"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#0d1030" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "Tobi",
+        "description": "A free, open-source AI desktop agent you control by voice or text. An alternative to OpenAI Skydive.",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Windows, macOS, Linux",
+        "softwareVersion": "1.0.0",
+        "license": "https://opensource.org/licenses/MIT",
+        "url": "https://shunmukesh.github.io/Tobi/",
+        "codeRepository": "https://github.com/shunmukesh/Tobi",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      }
+    </script>
+    <style>
+      :root {
+        --ink: #f4f6ff;
+        --soft: #c3cbe8;
+        --dim: #9aa4c9;
+        --night: #080a1f;
+        --blue: #2f8dff;
+        --sky: #7fe0ff;
+        --violet: #7a4dff;
+        --pink: #ff7ac8;
+        --amber: #ffb347;
+        --green: #3ddc84;
+        --glass: rgba(255, 255, 255, 0.07);
+        --glass-strong: rgba(255, 255, 255, 0.12);
+        --rim: rgba(255, 255, 255, 0.18);
+        --wide: 1120px;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        margin: 0;
+        background: var(--night);
+        color: var(--ink);
+        font:
+          17px/1.6 "Segoe UI Variable Text",
+          "Segoe UI",
+          system-ui,
+          -apple-system,
+          Roboto,
+          Helvetica,
+          Arial,
+          sans-serif;
+        -webkit-font-smoothing: antialiased;
+        overflow-x: hidden;
+      }
+      a {
+        color: var(--sky);
+      }
+      img {
+        max-width: 100%;
+        height: auto;
+        display: block;
+      }
+      :focus-visible {
+        outline: 3px solid var(--sky);
+        outline-offset: 3px;
+        border-radius: 10px;
+      }
+
+      /* Drifting coloured lights behind everything. */
+      .lights {
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        overflow: hidden;
+        background:
+          radial-gradient(1200px 700px at 50% -10%, #1a1f5c 0, transparent 70%),
+          var(--night);
+      }
+      .lights i {
+        position: absolute;
+        width: 46vmax;
+        height: 46vmax;
+        border-radius: 50%;
+        filter: blur(90px);
+        opacity: 0.5;
+        animation: drift 26s ease-in-out infinite alternate;
+      }
+      .lights i:nth-child(1) {
+        background: var(--blue);
+        left: -12vmax;
+        top: -14vmax;
+      }
+      .lights i:nth-child(2) {
+        background: var(--violet);
+        right: -16vmax;
+        top: 4vmax;
+        animation-duration: 32s;
+        animation-delay: -8s;
+      }
+      .lights i:nth-child(3) {
+        background: var(--pink);
+        left: 18vmax;
+        top: 70vh;
+        opacity: 0.28;
+        animation-duration: 38s;
+        animation-delay: -14s;
+      }
+      .lights i:nth-child(4) {
+        background: var(--sky);
+        right: 6vmax;
+        top: 130vh;
+        opacity: 0.22;
+        animation-duration: 30s;
+      }
+      @keyframes drift {
+        to {
+          transform: translate3d(7vmax, 5vmax, 0) scale(1.15);
+        }
+      }
+
+      .wrap {
+        width: min(var(--wide), 100% - 40px);
+        margin-inline: auto;
+      }
+      .glass {
+        background: linear-gradient(180deg, var(--glass-strong), var(--glass));
+        border: 1px solid var(--rim);
+        border-radius: 26px;
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.28),
+          0 24px 60px rgba(3, 5, 25, 0.45);
+        backdrop-filter: blur(22px) saturate(150%);
+        -webkit-backdrop-filter: blur(22px) saturate(150%);
+      }
+
+      /* Top bar */
+      header {
+        position: sticky;
+        top: 14px;
+        z-index: 5;
+        margin-top: 14px;
+      }
+      nav {
+        display: flex;
+        align-items: center;
+        gap: 22px;
+        padding: 10px 14px 10px 12px;
+        border-radius: 999px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 700;
+        font-size: 19px;
+        color: var(--ink);
+        text-decoration: none;
+        margin-right: auto;
+      }
+      .brand img {
+        width: 34px;
+        height: 34px;
+      }
+      nav a.link {
+        color: var(--soft);
+        text-decoration: none;
+        font-size: 15px;
+      }
+      nav a.link:hover {
+        color: var(--ink);
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        padding: 13px 24px;
+        border-radius: 999px;
+        font-weight: 650;
+        font-size: 16px;
+        text-decoration: none;
+        color: #fff;
+        background: linear-gradient(180deg, #4aa0ff, #0a63e0);
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.5),
+          0 10px 30px rgba(10, 99, 224, 0.45);
+        transition:
+          transform 0.15s ease,
+          box-shadow 0.15s ease;
+      }
+      .btn:hover {
+        transform: translateY(-2px);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.5),
+          0 16px 40px rgba(10, 99, 224, 0.6);
+      }
+      .btn.quiet {
+        background: linear-gradient(180deg, var(--glass-strong), var(--glass));
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+        color: var(--ink);
+      }
+      .btn.small {
+        padding: 9px 18px;
+        font-size: 15px;
+      }
+
+      /* Hero */
+      .hero {
+        text-align: center;
+        padding: 84px 0 40px;
+      }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        padding: 7px 16px;
+        border-radius: 999px;
+        font-size: 14px;
+        color: var(--soft);
+        background: var(--glass);
+        border: 1px solid var(--rim);
+      }
+      .badge b {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--green);
+        box-shadow: 0 0 12px var(--green);
+      }
+      h1 {
+        font-size: clamp(40px, 7.4vw, 84px);
+        line-height: 1.04;
+        letter-spacing: -0.035em;
+        margin: 26px auto 20px;
+        max-width: 20ch;
+        font-weight: 750;
+      }
+      h1 span {
+        background: linear-gradient(
+          100deg,
+          var(--sky),
+          var(--blue) 40%,
+          var(--violet) 70%,
+          var(--pink)
+        );
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+      .lede {
+        font-size: clamp(18px, 2.1vw, 22px);
+        color: var(--soft);
+        max-width: 60ch;
+        margin: 0 auto 34px;
+      }
+      .actions {
+        display: flex;
+        gap: 14px;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+      .note {
+        margin-top: 18px;
+        font-size: 14px;
+        color: var(--dim);
+      }
+
+      /* The talking bar */
+      .bar {
+        margin: 54px auto 0;
+        width: min(560px, 100%);
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 12px 14px;
+        border-radius: 999px;
+        text-align: left;
+      }
+      .bar img {
+        width: 40px;
+        height: 40px;
+        flex: none;
+      }
+      .bar p {
+        margin: 0;
+        flex: 1;
+        min-height: 1.6em;
+        font-size: 18px;
+        white-space: nowrap;
+        overflow: hidden;
+      }
+      .bar p::after {
+        content: "";
+        display: inline-block;
+        width: 2px;
+        height: 1.05em;
+        margin-left: 3px;
+        vertical-align: -0.16em;
+        background: var(--sky);
+        animation: blink 1s steps(2) infinite;
+      }
+      @keyframes blink {
+        50% {
+          opacity: 0;
+        }
+      }
+      .mic {
+        width: 40px;
+        height: 40px;
+        flex: none;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: linear-gradient(180deg, #4aa0ff, #7a4dff);
+        box-shadow: 0 0 0 0 rgba(122, 77, 255, 0.6);
+        animation: pulse 2.2s ease-out infinite;
+      }
+      @keyframes pulse {
+        to {
+          box-shadow: 0 0 0 16px rgba(122, 77, 255, 0);
+        }
+      }
+      .shot {
+        margin: 46px auto 0;
+        width: min(760px, 100%);
+        padding: 10px;
+        border-radius: 34px;
+      }
+      .shot img {
+        border-radius: 26px;
+        width: 100%;
+      }
+
+      /* Sections */
+      section {
+        padding: 76px 0 0;
+      }
+      .eyebrow {
+        text-transform: uppercase;
+        letter-spacing: 0.16em;
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--sky);
+        margin: 0 0 10px;
+      }
+      h2 {
+        font-size: clamp(30px, 4.2vw, 46px);
+        line-height: 1.12;
+        letter-spacing: -0.025em;
+        margin: 0 0 14px;
+        font-weight: 720;
+      }
+      .sub {
+        color: var(--soft);
+        max-width: 62ch;
+        margin: 0 0 34px;
+        font-size: 18px;
+      }
+      .grid {
+        display: grid;
+        gap: 18px;
+        grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      }
+      .card {
+        padding: 26px;
+        transition:
+          transform 0.2s ease,
+          border-color 0.2s ease;
+      }
+      .card:hover {
+        transform: translateY(-4px);
+        border-color: rgba(255, 255, 255, 0.34);
+      }
+      .card h3 {
+        margin: 16px 0 8px;
+        font-size: 20px;
+        letter-spacing: -0.01em;
+      }
+      .card p {
+        margin: 0;
+        color: var(--soft);
+        font-size: 16px;
+      }
+      .dot {
+        width: 46px;
+        height: 46px;
+        border-radius: 15px;
+        display: grid;
+        place-items: center;
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+      }
+      .dot svg {
+        width: 24px;
+        height: 24px;
+        fill: none;
+        stroke: #fff;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .a {
+        background: linear-gradient(135deg, var(--sky), var(--blue));
+      }
+      .b {
+        background: linear-gradient(135deg, var(--blue), var(--violet));
+      }
+      .c {
+        background: linear-gradient(135deg, var(--violet), var(--pink));
+      }
+      .d {
+        background: linear-gradient(135deg, var(--pink), var(--amber));
+      }
+      .e {
+        background: linear-gradient(135deg, #2fd08a, var(--sky));
+      }
+
+      /* Steps */
+      .steps {
+        display: grid;
+        gap: 18px;
+        grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+        counter-reset: step;
+      }
+      .steps li {
+        list-style: none;
+        padding: 24px;
+        counter-increment: step;
+      }
+      .steps li::before {
+        content: counter(step);
+        display: grid;
+        place-items: center;
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        font-weight: 700;
+        background: linear-gradient(135deg, var(--blue), var(--violet));
+        margin-bottom: 14px;
+      }
+      .steps b {
+        display: block;
+        font-size: 18px;
+        margin-bottom: 6px;
+      }
+      .steps span {
+        color: var(--soft);
+        font-size: 16px;
+      }
+      ol.steps {
+        padding: 0;
+        margin: 0;
+      }
+
+      /* Pictures */
+      .gallery {
+        display: grid;
+        gap: 18px;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        align-items: start;
+      }
+      figure {
+        margin: 0;
+        padding: 12px;
+      }
+      figure img {
+        border-radius: 16px;
+        width: 100%;
+      }
+      figcaption {
+        padding: 12px 6px 4px;
+        color: var(--soft);
+        font-size: 15px;
+        text-align: center;
+      }
+
+      /* Table */
+      .table {
+        padding: 6px;
+        overflow-x: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 640px;
+        font-size: 16px;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 15px 18px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        vertical-align: top;
+      }
+      tr:last-child td {
+        border-bottom: 0;
+      }
+      thead th {
+        font-size: 15px;
+        color: var(--soft);
+        font-weight: 600;
+      }
+      thead th:nth-child(2),
+      tbody td:nth-child(2) {
+        background: rgba(47, 141, 255, 0.16);
+        color: #fff;
+        font-weight: 600;
+      }
+      thead th:nth-child(2) {
+        border-radius: 16px 16px 0 0;
+        color: #fff;
+        font-size: 17px;
+      }
+      tbody tr:last-child td:nth-child(2) {
+        border-radius: 0 0 16px 16px;
+      }
+      tbody th {
+        color: var(--soft);
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      .source {
+        font-size: 14px;
+        color: var(--dim);
+        margin-top: 14px;
+      }
+
+      /* Get it */
+      .get {
+        display: grid;
+        gap: 18px;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      }
+      .get .card h3 {
+        margin-top: 0;
+      }
+      pre {
+        margin: 16px 0 0;
+        padding: 16px 18px;
+        border-radius: 16px;
+        background: rgba(4, 6, 24, 0.6);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        overflow-x: auto;
+        font:
+          14.5px/1.7 "Cascadia Code",
+          Consolas,
+          "SF Mono",
+          Menlo,
+          monospace;
+        color: #d6e2ff;
+      }
+      .os {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin: 16px 0 20px;
+        padding: 0;
+      }
+      .os li {
+        list-style: none;
+        padding: 6px 14px;
+        border-radius: 999px;
+        font-size: 14px;
+        background: var(--glass);
+        border: 1px solid var(--rim);
+        color: var(--soft);
+      }
+
+      .closing {
+        text-align: center;
+        padding: 60px 28px;
+        margin-top: 76px;
+      }
+      .closing h2 {
+        max-width: 18ch;
+        margin-inline: auto;
+      }
+      .closing .sub {
+        margin-inline: auto;
+      }
+      footer {
+        padding: 44px 0 60px;
+        color: var(--dim);
+        font-size: 14px;
+        text-align: center;
+      }
+      footer a {
+        color: var(--soft);
+      }
+
+      @media (max-width: 720px) {
+        .bar p {
+          font-size: 15px;
+        }
+        nav a.link {
+          display: none;
+        }
+        .hero {
+          padding-top: 56px;
+        }
+        section {
+          padding-top: 60px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        .lights i,
+        .mic,
+        .bar p::after {
+          animation: none;
+        }
+        .btn,
+        .card {
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+    <header class="wrap">
+      <nav class="glass" aria-label="Main">
+        <a class="brand" href="#top"><img src="icon.svg" alt="" />Tobi</a>
+        <a class="link" href="#why">Why Tobi</a>
+        <a class="link" href="#features">Features</a>
+        <a class="link" href="#compare">Compare</a>
+        <a class="link" href="https://github.com/shunmukesh/Tobi">GitHub</a>
+        <a class="btn small" href="#get">Get Tobi</a>
+      </nav>
+    </header>
+
+    <main id="top">
+      <div class="wrap hero">
+        <span class="badge"><b></b>Free and open source · Version 1.0.0</span>
+        <h1>Tell your computer<br /><span>what to do.</span></h1>
+        <p class="lede">
+          Tobi is the open-source alternative to OpenAI Skydive. Say it or type
+          it, and Tobi looks at your screen and clicks, types and scrolls for
+          you, in the apps you already use.
+        </p>
+        <div class="actions">
+          <a class="btn" href="#get">Get Tobi free</a>
+          <a class="btn quiet" href="https://github.com/shunmukesh/Tobi"
+            >Star on GitHub</a
+          >
+        </div>
+        <p class="note">
+          Works with your ChatGPT plan, your own API key or a model on your own
+          computer.
+        </p>
+
+        <div class="bar glass" aria-label="Examples of what you can ask Tobi">
+          <img src="icon.svg" alt="" />
+          <p id="ask">Open my downloads and sort by date</p>
+          <span class="mic" aria-hidden="true"
+            ><svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#fff"
+              stroke-width="2.2"
+              stroke-linecap="round"
+            >
+              <rect x="9" y="3" width="6" height="11" rx="3" />
+              <path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg
+          ></span>
+        </div>
+
+        <div class="shot glass">
+          <img
+            src="images/setup-ready.png"
+            width="720"
+            height="596"
+            alt="Tobi is ready: the setup screen with the Tobi hat logo, voice on this PC and ChatGPT ticked"
+          />
+        </div>
+      </div>
+
+      <section id="why" class="wrap">
+        <p class="eyebrow">Why Tobi</p>
+        <h2>Your computer, in plain words.</h2>
+        <p class="sub">
+          Most of what you do on a computer is small steps. Open this, click
+          that, copy it over there. Tobi does those steps while you say what you
+          want.
+        </p>
+        <div class="grid">
+          <div class="card glass">
+            <span class="dot a"
+              ><svg viewBox="0 0 24 24">
+                <path d="M12 3l8 4v5c0 5-3.500 8-8 9-4.500-1-8-4-8-9V7z" />
+                <path d="M9 12l2 2 4-4" /></svg
+            ></span>
+            <h3>It is yours</h3>
+            <p>
+              Free, open source and MIT licensed. Read the code, change it and
+              run it on your own PC.
+            </p>
+          </div>
+          <div class="card glass">
+            <span class="dot b"
+              ><svg viewBox="0 0 24 24">
+                <rect x="3" y="4" width="18" height="13" rx="2.500" />
+                <path d="M8 21h8M12 17v4" /></svg
+            ></span>
+            <h3>It works where you work</h3>
+            <p>
+              Tobi drives the apps already open on your own screen. No second
+              machine and no container.
+            </p>
+          </div>
+          <div class="card glass">
+            <span class="dot c"
+              ><svg viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="3" />
+                <path
+                  d="M12 3v3M12 18v3M3 12h3M18 12h3M5.600 5.600l2.100 2.100M16.300 16.300l2.100 2.100M5.600 18.400l2.100-2.100M16.300 7.700l2.100-2.100"
+                /></svg
+            ></span>
+            <h3>You choose the AI</h3>
+            <p>
+              Use the ChatGPT plan you already have, your own API key, your own
+              server or a local model.
+            </p>
+          </div>
+          <div class="card glass">
+            <span class="dot d"
+              ><svg viewBox="0 0 24 24">
+                <path d="M12 4v8" />
+                <path d="M7 7a7 7 0 1 0 10 0" /></svg
+            ></span>
+            <h3>You stay in charge</h3>
+            <p>
+              Tobi asks before anything that pays, deletes or sends. One key
+              stops it at any moment.
+            </p>
+          </div>
+          <div class="card glass">
+            <span class="dot e"
+              ><svg viewBox="0 0 24 24">
+                <path d="M7 3h8l4 4v14H7z" />
+                <path d="M10 12h6M10 16h6M10 8h3" /></svg
+            ></span>
+            <h3>Nothing is hidden</h3>
+            <p>
+              Every request leaves a record on your PC of exactly what was asked
+              and what was done.
+            </p>
+          </div>
+          <div class="card glass">
+            <span class="dot a"
+              ><svg viewBox="0 0 24 24">
+                <rect x="9" y="3" width="6" height="11" rx="3" />
+                <path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg
+            ></span>
+            <h3>Your voice stays home</h3>
+            <p>
+              Speech is turned into text on your own computer. The sound is not
+              saved or sent.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="wrap" aria-labelledby="how-title">
+        <p class="eyebrow">How it works</p>
+        <h2 id="how-title">From asking to doing in four steps.</h2>
+        <p class="sub">Press Ctrl + Space anywhere, then just say it.</p>
+        <ol class="steps">
+          <li class="glass">
+            <b>Ask</b
+            ><span>Speak or type what you want, in your own words.</span>
+          </li>
+          <li class="glass">
+            <b>Tobi looks</b
+            ><span
+              >It takes one picture of your screen and asks your AI what to
+              do.</span
+            >
+          </li>
+          <li class="glass">
+            <b>Tobi acts</b
+            ><span
+              >It clicks, types and scrolls, and asks you first when a step
+              matters.</span
+            >
+          </li>
+          <li class="glass">
+            <b>Tobi checks</b
+            ><span
+              >It confirms the screen changed, then writes down what it
+              did.</span
+            >
+          </li>
+        </ol>
+      </section>
+
+      <section id="features" class="wrap">
+        <p class="eyebrow">Features</p>
+        <h2>Built for real work, not demos.</h2>
+        <p class="sub">
+          The details that make an agent something you can leave to get on with
+          it.
+        </p>
+        <div class="grid">
+          <div class="card glass">
+            <h3 style="margin-top: 0">A plan for long requests</h3>
+            <p>
+              For a job with several steps, Tobi keeps a plan and holds the AI
+              to it, with no extra waiting.
+            </p>
+          </div>
+          <div class="card glass">
+            <h3 style="margin-top: 0">A record of every request</h3>
+            <p>
+              Each action, each approval and how it ended, saved on your PC.
+              Keys are blanked.
+            </p>
+          </div>
+          <div class="card glass">
+            <h3 style="margin-top: 0">A limit on runaway work</h3>
+            <p>
+              A request pauses after 60 actions and checks with you before it
+              carries on.
+            </p>
+          </div>
+          <div class="card glass">
+            <h3 style="margin-top: 0">Double-check results</h3>
+            <p>
+              Flip one switch and Tobi looks at the screen once more before it
+              says it is done.
+            </p>
+          </div>
+          <div class="card glass">
+            <h3 style="margin-top: 0">Automatic retry</h3>
+            <p>
+              If the AI service stumbles before anything was done, Tobi simply
+              asks again by itself.
+            </p>
+          </div>
+          <div class="card glass">
+            <h3 style="margin-top: 0">Quick commands</h3>
+            <p>
+              "Scroll down" or "open calculator" run instantly, without waiting
+              for any AI.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="wrap" aria-labelledby="look-title">
+        <p class="eyebrow">The look</p>
+        <h2 id="look-title">Glass, everywhere.</h2>
+        <p class="sub">
+          One glossy, frosted design across the bar, the settings and setup.
+        </p>
+        <div class="gallery">
+          <figure class="glass">
+            <img
+              src="images/bar-reply.png"
+              width="352"
+              height="167"
+              loading="lazy"
+              alt="The Tobi bar showing a short answer with two bullet points"
+            />
+            <figcaption>Ask a question, get a short answer</figcaption>
+          </figure>
+          <figure class="glass">
+            <img
+              src="images/settings-ask.png"
+              width="352"
+              height="341"
+              loading="lazy"
+              alt="Ask before settings: only when it matters, every click and keystroke, or never"
+            />
+            <figcaption>You decide when it asks</figcaption>
+          </figure>
+          <figure class="glass">
+            <img
+              src="images/settings-ai.png"
+              width="352"
+              height="402"
+              loading="lazy"
+              alt="Your AI settings: a list of models and a speed choice"
+            />
+            <figcaption>You pick the model</figcaption>
+          </figure>
+        </div>
+        <div class="shot glass" style="margin-top: 18px">
+          <img
+            src="images/setup-ai.png"
+            width="720"
+            height="596"
+            loading="lazy"
+            alt="Choose your AI: use ChatGPT, keep it on this PC, use an API key, or connect your own server"
+          />
+        </div>
+      </section>
+
+      <section id="compare" class="wrap">
+        <p class="eyebrow">Compare</p>
+        <h2>Tobi next to Skydive and NOCA.</h2>
+        <p class="sub">
+          Looking for an open-source alternative to OpenAI Skydive that runs on
+          your own desktop? Here is how they line up.
+        </p>
+        <div class="table glass">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col"></th>
+                <th scope="col">Tobi</th>
+                <th scope="col">OpenAI Skydive</th>
+                <th scope="col">NVIDIA NOCA</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Source code</th>
+                <td>Open, MIT</td>
+                <td>Part of the ChatGPT desktop app</td>
+                <td>Open, Apache-2.0</td>
+              </tr>
+              <tr>
+                <th scope="row">Who can use it</th>
+                <td>
+                  Anyone with a ChatGPT sign-in, an API key or a local model
+                </td>
+                <td>
+                  ChatGPT Pro outside the EEA, UK and Switzerland, and Business
+                  Premium
+                </td>
+                <td>Researchers who set up Docker and a target machine</td>
+              </tr>
+              <tr>
+                <th scope="row">Which AI</th>
+                <td>Your choice, including local models</td>
+                <td>The GPT-6 family</td>
+                <td>Your choice, none included</td>
+              </tr>
+              <tr>
+                <th scope="row">What it controls</th>
+                <td>Your own screen</td>
+                <td>Your own screen</td>
+                <td>A separate machine</td>
+              </tr>
+              <tr>
+                <th scope="row">How you ask</th>
+                <td>Voice or typing</td>
+                <td>Voice or typing</td>
+                <td>Terminal commands</td>
+              </tr>
+              <tr>
+                <th scope="row">Record of what it did</th>
+                <td>A file on your PC for every request</td>
+                <td>Kept by OpenAI when a safety check flags a concern</td>
+                <td>A full event log per task</td>
+              </tr>
+              <tr>
+                <th scope="row">Plan for long jobs</th>
+                <td>Yes, sent with the first action</td>
+                <td>Not stated</td>
+                <td>Yes, a separate planner</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="source">
+          Skydive details from
+          <a href="https://openai.com/index/meet-skydive/"
+            >OpenAI's announcement</a
+          >
+          as it read on 18 December 2026. NOCA details from
+          <a href="https://github.com/NVIDIA/NOCA">its repository</a>.
+        </p>
+      </section>
+
+      <section id="get" class="wrap">
+        <p class="eyebrow">Get Tobi</p>
+        <h2>Free. No account with us. No catch.</h2>
+        <p class="sub">Download it, or build it yourself from the source.</p>
+        <div class="get">
+          <div class="card glass">
+            <h3>Download</h3>
+            <p>
+              Grab the latest version for your computer from the releases page.
+            </p>
+            <ul class="os">
+              <li>Windows</li>
+              <li>macOS, Apple silicon (preview)</li>
+              <li>Linux (preview)</li>
+            </ul>
+            <a class="btn" href="https://github.com/shunmukesh/Tobi/releases"
+              >See downloads</a
+            >
+          </div>
+          <div class="card glass">
+            <h3>Build from source</h3>
+            <p>You need Node.js 22.13 or newer and Git.</p>
+            <pre><code>git clone https://github.com/shunmukesh/Tobi.git
+cd Tobi
+npm ci
+npm start</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <div class="wrap">
+        <div class="closing glass">
+          <h2>Stop clicking. Start asking.</h2>
+          <p class="sub">
+            Tobi is free and open. If you like it, a star on GitHub helps other
+            people find it.
+          </p>
+          <div class="actions">
+            <a class="btn" href="#get">Get Tobi free</a>
+            <a class="btn quiet" href="https://github.com/shunmukesh/Tobi"
+              >Star on GitHub</a
+            >
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="wrap">
+      <p>
+        Tobi is open source under the
+        <a href="https://github.com/shunmukesh/Tobi/blob/main/LICENSE"
+          >MIT license</a
+        >
+        · <a href="https://github.com/shunmukesh/Tobi">GitHub</a> ·
+        <a href="https://github.com/shunmukesh/Tobi/blob/main/SECURITY.md"
+          >Security and privacy</a
+        >
+      </p>
+      <p>
+        Tobi is an independent project. Skydive and ChatGPT are products of
+        OpenAI, and NOCA is a project of NVIDIA.
+      </p>
+    </footer>
+
+    <script>
+      // Types example requests into the bar, one after another.
+      (() => {
+        const line = document.getElementById("ask");
+        if (!line || matchMedia("(prefers-reduced-motion: reduce)").matches)
+          return;
+        const asks = [
+          "Open my downloads and sort by date",
+          "Hey Tobi, what does this error mean?",
+          "Reply to this email and say Friday works",
+          "Find last month's invoice and open it",
+          "Turn this table into a chart",
+        ];
+        let which = 0,
+          at = asks[0].length,
+          erasing = true;
+        const step = () => {
+          const text = asks[which];
+          at += erasing ? -1 : 1;
+          line.textContent = text.slice(0, at);
+          let wait = erasing ? 22 : 46;
+          if (!erasing && at === text.length) ((erasing = true), (wait = 2200));
+          else if (erasing && at === 0)
+            ((erasing = false),
+              (which = (which + 1) % asks.length),
+              (wait = 350));
+          setTimeout(step, wait);
+        };
+        setTimeout(step, 2200);
+      })();
+    </script>
+  </body>
+</html>
